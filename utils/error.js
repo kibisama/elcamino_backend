@@ -142,6 +142,12 @@ module.exports = {
   internalServerError(message) {
     return new AppError("INTERNAL_SERVER_ERROR", message);
   },
+  /**
+   * @param {string} [message]
+   */
+  badGateway(message) {
+    return new AppError("BAD_GATEWAY", message);
+  },
 
   // ==========================================
   // System
