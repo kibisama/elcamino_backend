@@ -45,6 +45,24 @@ module.exports = {
   itemExpired(message) {
     return new AppError("ITEM_EXPIRED", message);
   },
+  /**
+   * @param {string} [message]
+   */
+  invalidGtin(message) {
+    return new AppError("INVALID_GTIN", message);
+  },
+  /**
+   * @param {string} [message]
+   */
+  multipleNdcs(message) {
+    return new AppError("MULTIPLE_NDCS_FOUND", message);
+  },
+  /**
+   * @param {string} [message]
+   */
+  ndcNotFound(message) {
+    return new AppError("NDC_NOT_FOUND", message);
+  },
 
   // ==========================================
   // Patient
@@ -163,5 +181,21 @@ module.exports = {
    */
   noMqChannel(message) {
     return new AppError("NO_MQ_CHANNEL", message);
+  },
+
+  // ==========================================
+  // Integration
+  // ==========================================
+  /**
+   * @param {string} [message]
+   */
+  integrationMismatch(message) {
+    return new AppError("INTEGRATION_MISMATCH", message);
+  },
+  /**
+   * @param {string} [message]
+   */
+  integrationNoResults(message) {
+    return new AppError("INTEGRATION_NO_RESULTS", message);
   },
 };

@@ -17,7 +17,7 @@ const logFormat = winston.format.combine(
   winston.format.errors({ stack: true }),
   winston.format.printf(
     (info) =>
-      `${info.timestamp} [${info.level.toUpperCase()}]: ${info.message}`,
+      `${info.timestamp} [${info.level.toUpperCase()}]: ${info.stack || info.message}`,
   ),
 );
 
