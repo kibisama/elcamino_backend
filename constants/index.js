@@ -58,6 +58,8 @@ exports.PACKAGE_IDENTIFIER_TYPES = /** @type {const} */ ([
   "UPC-E",
 ]);
 
+exports.DRUG_TTY = /** @type {const} */ (["SCD", "SBD", "GPCK", "BPCK"]);
+
 /**
  * @typedef {exports.DRX_RX_STATUS[number]} RxStatus
  * @typedef {exports.DRX_RX_STATUSFIN[number]} RxStatusFin

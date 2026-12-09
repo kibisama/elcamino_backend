@@ -25,6 +25,7 @@ const packageIdentifierSchema = new mongoose.Schema(
 );
 
 packageIdentifierSchema.index({ packageId: 1, type: 1 }, { unique: true });
+packageIdentifierSchema.index({ type: 1, value: 1 }, { unique: true });
 
 module.exports = mongoose.model("Package Identifier", packageIdentifierSchema);
 

@@ -35,19 +35,46 @@ class RxNavClient {
   }
   /**
    * @param {string} ndc
-   * @param {string} rxcui
-   * @param {NdcStatus["status"]} ndcStatus
-   * @returns {Promise<NdcProperty>}
+   * @returns {Promise<NdcPropertiesResponse>}
    */
-  async getNdcProperties(ndc, rxcui, ndcStatus) {
+  async getNdcProperties(ndc) {
     const url = this.#buildUrl("/ndcproperties", {
       id: ndc,
-      ndcstatus: ndcStatus === "ACTIVE" ? "active" : "ALL",
+      ndcstatus: "ALL",
     });
-    const /** @type {NdcPropertiesResponse} */ json = await f(url);
-    if (!json.ndcPropertyList) throw E.integrationNoResults();
-    // if (!json.ndcPropertyList.ndcProperty.some((v) => v.ndcItem === ndc))
-    //   throw E.integrationMismatch();
+    const /** @type {Partial<NdcPropertiesResponse>} */ json = await f(url);
+    const { ndcPropertyList } = json;
+    if (!ndcPropertyList) throw E.integrationNoResults();
+    const { ndcProperty } = ndcPropertyList;
+    if (!Array.isArray(ndcProperty)) throw E.integrationMismatch();
+    const filter = ndcProperty.filter((p) => p.ndcItem === ndc);
+    if (!filter.length) throw E.integrationMismatch();
+    return { ndcPropertyList: { ndcProperty: filter } };
+  }
+
+  /**
+   * @param {string} rxcui
+   * @returns {Promise<RxcuiHistoryStatusResponse>}
+   */
+  async getRxcuiHistoryStatus(rxcui) {
+    const url = this.#buildUrl(`/rxcui/${rxcui}/historystatus`);
+    const /** @type {RxcuiHistoryStatusResponse} */ json = await f(url);
+    if (json.rxcuiStatusHistory?.attributes?.rxcui !== rxcui)
+      throw E.integrationMismatch();
+    if (json.rxcuiStatusHistory.metaData?.status === "UNKNOWN")
+      throw E.integrationNoResults();
+    return json;
+  }
+
+  /**
+   * @param {string} rxcui
+   * @returns {Promise<RelatedByTypeResponse>}
+   */
+  async getRelatedByType(rxcui) {
+    const url = this.#buildUrl(`/rxcui/${rxcui}/related`, {
+      tty: "SBD+SCD+BPCK+GPCK+SCDF",
+    });
+    const /** @type {RelatedByTypeResponse} */ json = await f(url);
     return json;
   }
 }
@@ -150,9 +177,170 @@ module.exports = new RxNavClient();
  */
 
 /**
+ * @typedef {"Active" | "Obsolete" | "Remapped" | "Quantified" | "NotCurrent" | "UNKNOWN"} RxcuiHistoryStatusType
+ */
+
+/**
+ * @typedef {Object} RxcuiHistoryMetaData
+ * @property {RxcuiHistoryStatusType} status
+ * @property {string} source
+ * @property {string} releaseStartDate
+ * @property {string} releaseEndDate
+ * @property {YesNoFlag} isCurrent
+ * @property {string} activeStartDate
+ * @property {string} activeEndDate
+ * @property {string} remappedDate
+ */
+
+/**
+ * @typedef {Object} RxcuiHistoryAttributes
+ * @property {string} rxcui
+ * @property {string} name
+ * @property {string} tty
+ * @property {YesNoFlag} isMultipleIngredient
+ * @property {YesNoFlag} isBranded
+ */
+
+/**
+ * @typedef {Object} IngredientAndStrength
+ * @property {string} baseRxcui
+ * @property {string} baseName
+ * @property {string} bossRxcui
+ * @property {string} bossName
+ * @property {string} activeIngredientRxcui
+ * @property {string} activeIngredientName
+ * @property {string} moietyRxcui
+ * @property {string} moietyName
+ * @property {string} numeratorValue
+ * @property {string} numeratorUnit
+ * @property {string} denominatorValue
+ * @property {string} denominatorUnit
+ */
+
+/**
+ * @typedef {Object} DoseFormConcept
+ * @property {string} doseFormRxcui
+ * @property {string} doseFormName
+ */
+
+/**
+ * @typedef {Object} DoseFormGroupConcept
+ * @property {string} doseFormGroupRxcui
+ * @property {string} doseFormGroupName
+ */
+
+/**
+ * @typedef {Object} DefinitionalFeatures
+ * @property {IngredientAndStrength[]} [ingredientAndStrength]
+ * @property {string} [quantityFactor]
+ * @property {string} [quantityFactorValue]
+ * @property {string} [quantityFactorUnit]
+ * @property {string} [qualitativeDistinction]
+ * @property {DoseFormConcept[]} [doseFormConcept]
+ * @property {DoseFormGroupConcept[]} [doseFormGroupConcept]
+ */
+
+/**
+ * @typedef {Object} PackConcept
+ * @property {string} packRxcui
+ * @property {string} packName
+ * @property {string} packNumber
+ */
+
+/**
+ * @typedef {Object} PackInfo
+ * @property {string} [packAlias]
+ * @property {PackConcept[]} [packConcept]
+ */
+
+/**
+ * @typedef {Object} IngredientConcept
+ * @property {string} ingredientRxcui
+ * @property {string} ingredientName
+ */
+
+/**
+ * @typedef {Object} QuantifiedConcept
+ * @property {string} quantifiedRxcui
+ * @property {string} quantifiedName
+ * @property {string} quantifiedTTY
+ * @property {YesNoFlag} quantifiedActive
+ */
+
+/**
+ * @typedef {Object} RemappedConcept
+ * @property {string} remappedRxCui
+ * @property {string} remappedName
+ * @property {string} remappedTTY
+ * @property {YesNoFlag} remappedActive
+ */
+
+/**
+ * @typedef {Object} ScdConcept
+ * @property {string} scdConceptRxcui
+ * @property {string} scdConceptName
+ */
+
+/**
+ * @typedef {Object} QdFreeConcept
+ * @property {string} qdFreeRxcui
+ * @property {string} qdFreeName
+ */
+
+/**
+ * @typedef {Object} DerivedConcepts
+ * @property {IngredientConcept[]} [ingredientConcept]
+ * @property {QuantifiedConcept[]} [quantifiedConcept]
+ * @property {RemappedConcept[]} [remappedConcept]
+ * @property {ScdConcept} [scdConcept]
+ * @property {QdFreeConcept} [qdFreeConcept]
+ */
+
+/**
+ * @typedef {Object} RxcuiStatusHistory
+ * @property {RxcuiHistoryMetaData} metaData
+ * @property {RxcuiHistoryAttributes} attributes
+ * @property {DefinitionalFeatures} definitionalFeatures
+ * @property {PackInfo} pack
+ * @property {DerivedConcepts} derivedConcepts
+ */
+
+/**
+ * @typedef {Object} ConceptProperty
+ * @property {string} rxcui
+ * @property {string} name
+ * @property {string} synonym
+ * @property {ConceptGroupTTY} tty
+ * @property {string} language
+ * @property {YNFlag} suppress
+ * @property {""} umlscui
+ * @property {string} [psn]
+ */
+
+/**
+ * @typedef {"SBD" | "SCD" | "BPCK" | "GPCK" | "SCDF"} ConceptGroupTTY
+ *
+ * @typedef {Object} ConceptGroup
+ * @property {ConceptGroupTTY} tty
+ * @property {ConceptProperty[]} [conceptProperties]
+ */
+
+/**
+ * @typedef {Object} RelatedGroup
+ * @property {null} rxcui
+ * @property {ConceptGroup[]} conceptGroup
+ */
+
+/**
  * @typedef {Object} NdcStatusResponse
  * @property {NdcStatus} ndcStatus
  *
  * @typedef {Object} NdcPropertiesResponse
- * @property {NdcPropertyList} [ndcPropertyList]
+ * @property {NdcPropertyList} ndcPropertyList
+ *
+ * @typedef {Object} RxcuiHistoryStatusResponse
+ * @property {RxcuiStatusHistory} rxcuiStatusHistory
+ *
+ * @typedef {Object} RelatedByTypeResponse
+ * @property {RelatedGroup} relatedGroup
  */

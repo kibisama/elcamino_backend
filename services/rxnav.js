@@ -7,7 +7,7 @@ const { extractNdcCandidatesFromGtin, validateDrugGtin } = require("../utils");
  * @param {string} gtin
  * @returns {Promise<{ ndc11: string, rxcui: string, status: client.NdcStatus["status"] }>}
  */
-const getNdcStatus = async (gtin) => {
+exports.getNdcStatus = async (gtin) => {
   try {
     validateDrugGtin(gtin);
     const candidates = extractNdcCandidatesFromGtin(gtin);
@@ -25,10 +25,30 @@ const getNdcStatus = async (gtin) => {
     }
     if (!result) throw E.ndcNotFound();
     const { ndc11, rxcui, status } = result.ndcStatus;
-    if (!(ndc11 && rxcui)) throw E.integrationNoResults();
+    if (!(ndc11 && rxcui && status)) throw E.integrationMismatch();
     return { ndc11, rxcui, status };
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
+
+/**
+ * @param {string} ndc
+ * @param {string} rxcui
+ * @returns {}
+ */
+exports.getNdcProperties = async (ndc, rxcui) => {
+  try {
+    const response = await client.getNdcProperties(ndc);
+    // response.ndcPropertyList.ndcProperty;
+    return;
+  } catch (error) {
+    logger.error(error);
+    throw error;
+  }
+};
+
+/**
+ *
+ */
