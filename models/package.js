@@ -2,7 +2,11 @@ const mongoose = require("mongoose");
 
 const packageSchema = new mongoose.Schema(
   {
-    //drugid
+    drugId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Drug",
+      index: true,
+    },
     rxcui: String,
     labeler: String,
     label_type: String,

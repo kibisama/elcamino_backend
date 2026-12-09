@@ -7,7 +7,7 @@ const { runInTransaction } = require("../utils/db");
  * @param {import("../services/item").DataMatrixWithDate} dm
  * @returns {Promise<{ item: Item.ItemLean, event: InventoryEvent.InventoryEventLean }>}
  */
-exports.fillItem = async (dm) =>
+exports.fill = async (dm) =>
   runInTransaction(async (session) => {
     const item = await Item.findOneAndUpdate(
       { gtin: dm.gtin, sn: dm.sn },

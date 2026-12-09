@@ -65,6 +65,7 @@ const digitalRxSchema = new mongoose.Schema(
     },
     returnDates: [Date],
     logHistory: [{ type: mongoose.Schema.Types.ObjectId, ref: "Delivery Log" }],
+    pickup: Date,
   },
   { timestamps: true },
 );

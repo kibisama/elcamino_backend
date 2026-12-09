@@ -49,7 +49,7 @@ const validateExp = (exp) => {
  */
 exports.fillItem = async (dm) => {
   const dmWithDate = dmToDmWithDate(dm);
-  const { item } = await itemRepo.fillItem(dmWithDate);
+  const { item } = await itemRepo.fill(dmWithDate);
 
   rabbit.publish(item, { routingKey: routings.ITEM_FILLED }).catch(() => {});
 
