@@ -48,17 +48,17 @@ class CacheManager {
 
     /**
      * scdf, drugForm._id
-     * @type {Map<string, string | Promise<string>>}
+     * @type {Map<string, string | null | Promise<string>>}
      */
     this.drugForm = new Map();
     /**
      * rxcui, drug
-     * @type {Map<string, DrugLean | Promise<DrugLean>>}
+     * @type {Map<string, DrugLean | null | Promise<DrugLean>>}
      */
     this.drug = new Map();
     /**
      * package._id, package
-     * @type {Map<string, PackageLean | Promise<PackageLean>>}
+     * @type {Map<string, PackageLean | null | Promise<PackageLean>>}
      */
     this.package = new Map();
     /**
@@ -231,6 +231,48 @@ class CacheManager {
    */
   delPackageIdentifier(key) {
     this.packageIdentifiers.delete(key);
+  }
+
+  /**
+   * @param {string} scdf
+   * @returns {string | null | Promise<string> | undefined}
+   */
+  getDrugFormId(scdf) {
+    return this.drugForm.get(scdf);
+  }
+  /**
+   * @param {string} scdf
+   * @param {string | null | Promise<string>} drugFormId
+   */
+  setDrugFormId(scdf, drugFormId) {
+    this.drugForm.set(scdf, drugFormId);
+  }
+  /**
+   * @param {string} scdf
+   */
+  delDrugFormId(scdf) {
+    this.drugForm.delete(scdf);
+  }
+
+  /**
+   * @param {string} rxcui
+   * @returns {DrugLean | null | Promise<DrugLean> | undefined}
+   */
+  getDrug(rxcui) {
+    return this.drug.get(rxcui);
+  }
+  /**
+   * @param {string} rxcui
+   * @param {DrugLean | null | Promise<DrugLean>} drug
+   */
+  setDrug(rxcui, drug) {
+    this.drug.set(rxcui, drug);
+  }
+  /**
+   * @param {string} rxcui
+   */
+  delDrug(rxcui) {
+    this.drug.delete(rxcui);
   }
 }
 

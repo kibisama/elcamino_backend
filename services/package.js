@@ -1,6 +1,12 @@
 // const { getNdcStatus} = require("./rxnav");
 const cache = require("../utils/cache");
 const { packageRepo } = require("../repositories");
+const {
+  getDrug,
+  getDrugFormId,
+  upsertDrug,
+  upsertDrugForm,
+} = require("./drug");
 
 /**
  * @type {Record<import("../constants").PackageIdentifierType, function>}

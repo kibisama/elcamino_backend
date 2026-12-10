@@ -1,5 +1,6 @@
 exports.deliveryLogRepo = require("./deliveryLog");
 exports.deliveryStationRepo = require("./deliveryStation");
+exports.drugRepo = require("./drug");
 exports.dRxRepo = require("./dRx");
 exports.itemRepo = require("./item");
 exports.packageRepo = require("./package");

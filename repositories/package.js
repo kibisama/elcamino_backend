@@ -37,6 +37,12 @@ exports.findUnlinkedIdentifiers = async (filter) =>
   }).lean();
 
 /**
+ * @param {string | ObjectId} id
+ * @returns {Promise<Package.PackageLean | null>}
+ */
+exports.findPackageById = async (id) => Package.findById(id).lean();
+
+/**
  * @param {string} ndc11
  * @param {Package.CreatePackageInput} input
  * @returns {Promise<Package.PackageLean>}
