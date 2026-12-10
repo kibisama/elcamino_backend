@@ -66,4 +66,5 @@ exports.DRUG_TTY = /** @type {const} */ (["SCD", "SBD", "GPCK", "BPCK"]);
  * @typedef {exports.DRX_DRUG_RX_OTC[number]} DrugRxOTC
  * @typedef {exports.DRX_BRAND_OR_GENERIC[number]} BrandOrGeneric
  * @typedef {exports.DRX_DRUG_DEA[number]} DrugDEA
+ * @typedef {exports.PACKAGE_IDENTIFIER_TYPES[number]} PackageIdentifierType
  */

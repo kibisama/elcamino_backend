@@ -7,6 +7,8 @@ const NodeCache = require("node-cache");
  * @typedef {import("../models/dRxPatient").DRxPatientLean} DRxPatientLean
  * @typedef {import("../models/dRxPlan").DRxPlanLean} DRxPlanLean
  * @typedef {import("../services/delivery").DeliveryItem} DeliveryItem
+ * @typedef {import("../models/package").PackageLean} PackageLean
+ * @typedef {import("../models/drug").DrugLean} DrugLean
  */
 
 class CacheManager {
@@ -45,18 +47,18 @@ class CacheManager {
     this.onStage = new Map();
 
     /**
-     *
-     * @type {Map<string, string | null | Promise<string | null>>}
+     * scdf, drugForm._id
+     * @type {Map<string, string | Promise<string>>}
      */
     this.drugForm = new Map();
     /**
-     *
-     * @type {Map<string, string | null | Promise<string | null>>}
+     * rxcui, drug
+     * @type {Map<string, DrugLean | Promise<DrugLean>>}
      */
     this.drug = new Map();
     /**
      * package._id, package
-     * @type {Map<string, string | null | Promise<string | null>>}
+     * @type {Map<string, PackageLean | Promise<PackageLean>>}
      */
     this.package = new Map();
     /**
@@ -208,6 +210,27 @@ class CacheManager {
   }
   clearStages() {
     this.onStage.clear();
+  }
+
+  /**
+   * @param {string} key
+   * @returns {string | null | Promise<string | null> | undefined}
+   */
+  getPackageIdentifier(key) {
+    return this.packageIdentifiers.get(key);
+  }
+  /**
+   * @param {string} key
+   * @param {string | null | Promise<string | null>} packageId
+   */
+  setPackageIdentifier(key, packageId) {
+    this.packageIdentifiers.set(key, packageId);
+  }
+  /**
+   * @param {string} key
+   */
+  delPackageIdentifier(key) {
+    this.packageIdentifiers.delete(key);
   }
 }
 

@@ -12,6 +12,6 @@ exports.runInTransaction = async (fn) => {
     session = await mongoose.startSession();
     return await session.withTransaction(async () => await fn(session));
   } finally {
-    if (session) session.endSession();
+    if (session) await session.endSession();
   }
 };

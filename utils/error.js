@@ -65,6 +65,16 @@ module.exports = {
   },
 
   // ==========================================
+  // Package
+  // ==========================================
+  /**
+   * @param {string} [message]
+   */
+  packageNotFound(message) {
+    return new AppError("PACKAGE_NOT_FOUND", message);
+  },
+
+  // ==========================================
   // Patient
   // ==========================================
   /**
