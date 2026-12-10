@@ -6,7 +6,7 @@ const RabbitOutbox = require("../models/rabbitOutbox");
  * @returns {Promise<RabbitOutbox.RabbitOutboxLean>}
  */
 exports.create = async (input, session) => {
-  const [doc] = await RabbitOutbox.create([input], session ? { session } : {});
+  const [doc] = await RabbitOutbox.create([input], { session });
   return doc.toObject();
 };
 

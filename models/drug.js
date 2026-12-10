@@ -6,6 +6,7 @@ const drugSchema = new mongoose.Schema(
     drugFormId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Drug Form",
+      required: true,
       index: true,
     },
     rxcui: { type: String, unique: true, required: true },
@@ -37,5 +38,6 @@ module.exports = mongoose.model("Drug", drugSchema);
 
 /**
  * @typedef {InferSchemaType<typeof drugSchema>} DrugSchema
+ * @typedef {CreateInput<DrugSchema>} CreateDrugInput
  * @typedef {InferLeanWithVersion<typeof drugSchema>} DrugLean
  */

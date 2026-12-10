@@ -14,7 +14,9 @@ const { runInTransaction } = require("../utils/db");
  */
 exports.findRxsForPickup = async (rxNumbers) =>
   await DRxRx.aggregate([
-    { $match: { rxNumber: { $in: rxNumbers } } },
+    {
+      $match: { rxNumber: { $in: rxNumbers }, deliveryLog: { $exists: false } },
+    },
     {
       $group: {
         _id: "$rxNumber",
@@ -313,7 +315,7 @@ const _upsertPatientOrPlan = (model, query, update, session) => {
 const _upsertRx = async (dRxRxParam, $set, session) => {
   try {
     return await DRxRx.findOneAndUpdate(
-      { rxID: dRxRxParam.rxID, deliveryLog: null, pickup: null },
+      { rxID: dRxRxParam.rxID, deliveryLog: null },
       { $set },
       {
         returnDocument: "after",
@@ -407,7 +409,7 @@ exports.upsertRx = async (dRxRxParam, dRxPatientParam, dRxPlanParam) => {
 exports.setDelivery = async (dRxRxId, version, deliveryStationId) => {
   const rx = await DRxRx.findOne({ _id: dRxRxId, __v: version });
   if (!rx) throw E.conflict();
-  if (rx.deliveryLog || rx.pickup) throw E.rxAlreadyDelivered();
+  if (rx.deliveryLog) throw E.rxAlreadyDelivered();
   const exStationId = rx.deliveryStation?.toString();
   if (deliveryStationId) {
     await rx.updateOne({

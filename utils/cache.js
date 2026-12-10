@@ -43,6 +43,27 @@ class CacheManager {
      * @type {Map<string, string[]>}
      */
     this.onStage = new Map();
+
+    /**
+     *
+     * @type {Map<string, string | null | Promise<string | null>>}
+     */
+    this.drugForm = new Map();
+    /**
+     *
+     * @type {Map<string, string | null | Promise<string | null>>}
+     */
+    this.drug = new Map();
+    /**
+     * package._id, package
+     * @type {Map<string, string | null | Promise<string | null>>}
+     */
+    this.package = new Map();
+    /**
+     * `${type}:${value}`, package._id
+     * @type {Map<string, string | null | Promise<string | null>>}
+     */
+    this.packageIdentifiers = new Map();
   }
 
   /**

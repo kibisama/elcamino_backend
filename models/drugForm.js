@@ -12,5 +12,6 @@ module.exports = mongoose.model("Drug Form", drugFormSchema);
 
 /**
  * @typedef {InferSchemaType<typeof drugFormSchema>} DrugFormSchema
+ * @typedef {CreateInput<DrugFormSchema>} CreateDrugFormInput
  * @typedef {InferLeanWithVersion<typeof drugFormSchema>} DrugFormLean
  */
