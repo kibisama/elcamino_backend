@@ -14,18 +14,17 @@ exports.create = async (input, session) => {
  * @returns {Promise<RabbitOutbox.RabbitOutboxLean | null>}
  */
 exports.claimOne = async () =>
-  await RabbitOutbox.findOneAndUpdate(
+  RabbitOutbox.findOneAndUpdate(
     { status: "PENDING" },
     { $set: { status: "PROCESSING" } },
     { returnDocument: "after" },
   ).lean();
 
-exports.recoverStale = async () => {
-  await RabbitOutbox.updateMany(
+exports.recoverStale = async () =>
+  RabbitOutbox.updateMany(
     { status: "PROCESSING" },
     { $set: { status: "PENDING" } },
   );
-};
 
 //   /**
 //    * 발행 성공 처리

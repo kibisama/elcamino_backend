@@ -24,7 +24,7 @@ exports.getNdcStatus = async (gtin) => {
       }
     }
     if (!result) throw E.ndcNotFound();
-    const { ndc11, rxcui, status } = result.ndcStatus;
+    const { ndc11, rxcui, status, conceptStatus } = result.ndcStatus;
     if (!(ndc11 && rxcui && status)) throw E.integrationMismatch();
     return { ndc11, rxcui, status };
   } catch (error) {

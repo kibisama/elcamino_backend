@@ -18,6 +18,31 @@ const packageIdentifierSchema = new mongoose.Schema(
     value: {
       type: String,
       required: true,
+      trim: true,
+      /**
+       * @param {string} v
+       */
+      validate: function (v) {
+        switch (this.type) {
+          case "GTIN":
+            return /^\d{14}$/.test(v);
+          case "NDC11":
+            return /^\d{11}$/.test(v);
+          case "NDC10":
+            return (
+              v.length === 12 &&
+              /^(\d{4}-\d{4}-\d{2}|\d{5}-\d{3}-\d{2}|\d{5}-\d{4}-\d{1})$/.test(
+                v,
+              )
+            );
+          case "UPC-A":
+            return /^\d{12}$/.test(v);
+          case "UPC-E":
+            return /^\d{8}$/.test(v);
+          default:
+            return false;
+        }
+      },
     },
   },
   { timestamps: true },

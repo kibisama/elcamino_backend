@@ -7,11 +7,11 @@ const { settingRepo } = require("../repositories");
 /**
  * @returns {Promise<SettingLean>}
  */
-exports.getSetting = async () => await settingRepo.get();
+exports.getSetting = async () => settingRepo.get();
 
 /**
  * @param {import("../zod/index").UpdateSettingInput} input
  * @returns {Promise<SettingLean>}
  */
 exports.updateSetting = async ({ version, data }) =>
-  await settingRepo.update(version, data);
+  settingRepo.update(version, data);

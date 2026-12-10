@@ -13,7 +13,7 @@ const { runInTransaction } = require("../utils/db");
  * @returns {Promise<Pick<DRxRx.DRxRxLean, "patient" | "rxNumber" | "drugName" | "doctorName" | "rxDate">[]>}
  */
 exports.findRxsForPickup = async (rxNumbers) =>
-  await DRxRx.aggregate([
+  DRxRx.aggregate([
     {
       $match: { rxNumber: { $in: rxNumbers }, deliveryLog: { $exists: false } },
     },
@@ -201,14 +201,14 @@ exports.findPlansByIds = async (ids) => {
  * @param {string} rxID
  * @returns {Promise<DRxRx.DRxRxLean | null>}
  */
-exports.findRxByRxID = async (rxID) => await DRxRx.findOne({ rxID }).lean();
+exports.findRxByRxID = async (rxID) => DRxRx.findOne({ rxID }).lean();
 
 /**
  * @param {string} rxNumber
  * @returns {Promise<DRxRx.DRxRxLean[]>}
  */
 exports.findRxsByRxNumber = async (rxNumber) =>
-  await DRxRx.find({ rxNumber }).sort({ rxDate: -1 }).lean();
+  DRxRx.find({ rxNumber }).sort({ rxDate: -1 }).lean();
 
 /**
  * @param {string | ObjectId} id
@@ -239,7 +239,7 @@ exports.findRxsByIds = async (ids) => {
  * @returns {Promise<DRxRx.DRxRxLean[]>}
  */
 exports.findRxsByPatientId = async (patientId) =>
-  await DRxRx.find({ patient: patientId }).lean();
+  DRxRx.find({ patient: patientId }).lean();
 
 /**
  * @param {ObjectId | string} deliveryStationId
@@ -268,7 +268,7 @@ exports.findRxsForDelivery = async (deliveryStationId, date, deliveryLogId) => {
  * @returns {Promise<DRxRx.DRxRxLean[]>}
  */
 exports.findRxsOnStage = async (deliveryStationId) =>
-  await DRxRx.find({
+  DRxRx.find({
     deliveryStation: deliveryStationId,
     deliveryLog: { $exists: false },
   }).lean();
@@ -354,7 +354,7 @@ exports.upsertRx = async (dRxRxParam, dRxPatientParam, dRxPlanParam) => {
     if (!isPlanMissing) {
       $set.plan = /** @type {ObjectId | string} */ (dRxPlanParam);
     }
-    return await _upsertRx(dRxRxParam, $set);
+    return _upsertRx(dRxRxParam, $set);
   }
 
   // Slow path:
@@ -463,5 +463,5 @@ exports.searchPatient = async (last, first) => {
   if (last) query.patientLastName = { $regex: `^${last}`, $options: "i" };
   if (first) query.patientFirstName = { $regex: `^${first}`, $options: "i" };
 
-  return await DRxPatient.find(query).lean();
+  return DRxPatient.find(query).lean();
 };

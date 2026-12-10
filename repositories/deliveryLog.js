@@ -34,7 +34,7 @@ exports.findDeliveryLogById = async (id) => {
  * @returns {Promise<DeliveryLog.DeliveryLogLean[]>}
  */
 exports.searchByDRxRxId = async (dRxRxIds) =>
-  await DeliveryLog.find({
+  DeliveryLog.find({
     dRxes: typeof dRxRxIds === "string" ? dRxRxIds : { $in: dRxRxIds },
   }).lean();
 
@@ -68,7 +68,7 @@ exports.createDeliveryLog = async (deliveryStationId, date, session, items) => {
     station: deliveryStationId,
     dRxes: items.map((item) => item._id),
   };
-  return await runInTransaction(async (session) => {
+  return runInTransaction(async (session) => {
     const rxs = await DRxRx.find(
       { $or: items.map((item) => ({ _id: item._id, version: item.__v })) },
       { patPay: 1 },

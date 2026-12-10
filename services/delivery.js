@@ -250,7 +250,7 @@ const findDRxRxIdsOnStage = async (stationId) => {
 exports.findItemsOnStage = async (invoiceCode) => {
   const stationId = await getActiveStationIdByCode(invoiceCode);
   const dRxRxIds = await findDRxRxIdsOnStage(stationId);
-  return await findDeliveryItems(dRxRxIds);
+  return findDeliveryItems(dRxRxIds);
 };
 
 /**
@@ -480,7 +480,7 @@ const setDelivery = async (dRxRxId, version, invoiceCode) => {
  * @returns {Promise<void>}
  */
 exports.cancelDelivery = async (dRxRxId, version) =>
-  await setDelivery(dRxRxId, version);
+  setDelivery(dRxRxId, version);
 
 /**
  * @param {string} dRxRxId

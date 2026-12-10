@@ -6,7 +6,28 @@ const PackageIdentifier = require("../models/packageIdentifier");
  * @param {ClientSession} [session]
  * @returns {Promise<PackageIdentifier.PackageIdentifierLean>}
  */
-exports.create = async (input, session) => {
-  const [pi] = await PackageIdentifier.create([input], { session });
-  return pi.toObject();
+exports.upsert = async ({ type, value, packageId }, session) => {
+  const filter = { type, value };
+
+  /** @type {import("mongoose").UpdateQuery<PackageIdentifier.PackageIdentifierSchema>} */
+  const update = {};
+  if (packageId) update.$set = { packageId };
+
+  update.$setOnInsert = { type, value };
+
+  return PackageIdentifier.findOneAndUpdate(filter, update, {
+    upsert: true,
+    returnDocument: "after",
+    session,
+  }).lean();
 };
+
+/**
+ * @param {Partial<Pick<PackageIdentifier.CreatePackageIdentifierInput, "type" | "value">>} filter
+ * @returns {Promise<Array<PackageIdentifier.PackageIdentifierLean>}
+ */
+exports.findUnlinked = async (filter) =>
+  PackageIdentifier.find({
+    ...filter,
+    packageId: null,
+  }).lean();

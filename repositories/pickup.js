@@ -15,7 +15,7 @@ const PNG_ROOT_DIR = process.env.PICKUP_PNG_DIR || "E:\\pickup";
  */
 exports.findEx = async (items, date) => {
   const day = dayjs(date);
-  return await Pickup.find({
+  return Pickup.find({
     deliveryDate: {
       $gte: day.startOf("d").toDate(),
       $lte: day.endOf("d").toDate(),
@@ -59,7 +59,7 @@ exports.getPngPath = async (id) => {
  * @returns {Promise<Pickup.PickupLean>}
  */
 exports.create = async (param, canvas) =>
-  await runInTransaction(async (session) => {
+  runInTransaction(async (session) => {
     const [pickup] = await Pickup.create([param], { session });
     const { _id } = pickup;
     const timestamp = _id.getTimestamp();
@@ -82,7 +82,7 @@ exports.create = async (param, canvas) =>
  * @returns {Promise<Pickup.PickupLean[]>}
  */
 exports.search = async (rxNumber) =>
-  await Pickup.find({
+  Pickup.find({
     rxNumber: typeof rxNumber === "string" ? rxNumber : { $in: rxNumber },
   })
     .sort({ deliveryDate: -1 })

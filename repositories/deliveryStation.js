@@ -52,13 +52,13 @@ exports.findById = async (id) => {
 /**
  * @returns {Promise<DeliveryStation.DeliveryStationLean[]>}
  */
-exports.getAll = async () => await DeliveryStation.find().lean();
+exports.getAll = async () => DeliveryStation.find().lean();
 
 /**
  * @returns {Promise<Pick<DeliveryStation.DeliveryStationLean, "displayName" | "invoiceCode">[]>}
  */
 exports.getMenuItems = async () =>
-  await DeliveryStation.find(
+  DeliveryStation.find(
     { active: true },
     { _id: 0, displayName: 1, invoiceCode: 1 },
     { sort: { displayName: 1 } },
@@ -68,7 +68,7 @@ exports.getMenuItems = async () =>
  * @returns {Promise<Pick<DeliveryStation.DeliveryStationLean, "_id" | "automationPrefixes">[]>}
  */
 exports.getAutomationPrefixes = async () =>
-  await DeliveryStation.find(
+  DeliveryStation.find(
     { active: true, useAutomation: true },
     { automationPrefixes: 1 },
   ).lean();

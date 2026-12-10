@@ -91,7 +91,7 @@ exports.getStationById = async (id) => {
 /**
  * @returns {Promise<DeliveryStationLean[]>}
  */
-exports.getAllStations = async () => await deliveryStationRepo.getAll();
+exports.getAllStations = async () => deliveryStationRepo.getAll();
 
 exports.getMenuItems = async () => {
   const cached = cache.getDisplayNames();

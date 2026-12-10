@@ -22,7 +22,7 @@ const drugSchema = new mongoose.Schema(
       /**
        * @param {*} v
        */
-      validator: function (v) {
+      validate: function (v) {
         return (this.tty === "SCD" || this.tty === "GPCK") && v === null;
       },
     },

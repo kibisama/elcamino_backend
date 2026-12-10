@@ -128,7 +128,7 @@ const upsertRx = async (dto) => {
   } else if (planID) {
     plan = dtoToPlan(dto);
   }
-  return await dRxRepo.upsertRx(dto, patient, plan);
+  return dRxRepo.upsertRx(dto, patient, plan);
 };
 exports.upsertRx = upsertRx;
 
@@ -138,7 +138,7 @@ exports.upsertRx = upsertRx;
  */
 exports.upsertRxWithParata = async (payload) => {
   const { patient, ..._payload } = payload;
-  return await upsertRx(Object.assign(_payload, patient));
+  return upsertRx(Object.assign(_payload, patient));
 };
 
 /**
