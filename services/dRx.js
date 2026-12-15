@@ -185,7 +185,7 @@ exports.searchPatients = async (query) => {
  * @param {number} [withinRxDate]
  * @returns {Promise<RxItem[]>}
  */
-exports.searchRxs = async (patientId, withinRxDate = 0) => {
+exports.searchRxs = async (patientId, withinRxDate) => {
   const rxs = await dRxRepo.searchRxs(patientId, { withinRxDate });
   return rxs.map((rx) => toRxItem(rx));
 };
