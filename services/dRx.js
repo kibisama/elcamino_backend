@@ -34,6 +34,17 @@ const { dRxRepo } = require("../repositories");
  * @property {string} id
  * @property {string} fullName
  * @property {string} [dob]
+ * @typedef {Object} RxItem
+ * @property {string} id
+ * @property {string} rxID
+ * @property {string} rxNumber
+ * @property {Date} rxDate
+ * @property {string} refills
+ * @property {string} rxQty
+ * @property {string} daysSupply
+ * @property {string} rxStatusFin
+ * @property {string} doctorName
+ * @property {string} drugName
  */
 
 // prettier-ignore
@@ -52,6 +63,23 @@ const toPatientOption = (patient) => ({
   id: patient._id.toString(),
   fullName: `${patient.patientLastName},${patient.patientFirstName}`,
   dob: patient.patientDOB || "unknown",
+});
+
+/**
+ * @param {DRxRxLean} dRx
+ * @returns {RxItem}
+ */
+const toRxItem = (dRx) => ({
+  id: dRx._id.toString(),
+  rxID: dRx.rxID,
+  rxNumber: dRx.rxNumber,
+  rxDate: dRx.rxDate,
+  refills: dRx.refills ?? "",
+  rxQty: dRx.rxQty ?? "",
+  daysSupply: dRx.daysSupply ?? "",
+  rxStatusFin: dRx.rxStatusFin ?? "",
+  doctorName: dRx.doctorName ?? "",
+  drugName: dRx.drugName ?? "",
 });
 
 /**
@@ -150,6 +178,16 @@ exports.searchPatients = async (query) => {
   if (!(last || first)) throw E.badRequest();
   const patients = await dRxRepo.searchPatient(last, first);
   return patients.map((patient) => toPatientOption(patient));
+};
+
+/**
+ * @param {string | ObjectId} [patientId]
+ * @param {number} [withinRxDate]
+ * @returns {Promise<RxItem[]>}
+ */
+exports.searchRxs = async (patientId, withinRxDate = 1) => {
+  const rxs = await dRxRepo.searchRxs(patientId, { withinRxDate });
+  return rxs.map((rx) => toRxItem(rx));
 };
 
 /**

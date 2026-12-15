@@ -235,11 +235,24 @@ exports.findRxsByIds = async (ids) => {
 };
 
 /**
- * @param {string | ObjectId} patientId
+ * @param {string | ObjectId} [patientId]
+ * @param {Object} [options]
+ * @param {string | ObjectId} [options.deliveryLog]
+ * @param {number} [options.withinRxDate]
  * @returns {Promise<DRxRx.DRxRxLean[]>}
  */
-exports.findRxsByPatientId = async (patientId) =>
-  DRxRx.find({ patient: patientId }).lean();
+exports.searchRxs = async (patientId, options = {}) => {
+  /** @type {import("mongoose").QueryFilter<DRxRx.DRxRxSchema>} */
+  const q = {};
+  if (patientId) q.patient = patientId;
+  q.deliveryLog = options.deliveryLog ?? { $exists: false };
+  if (options.withinRxDate)
+    q.rxDate = {
+      $gte: dayjs().subtract(options.withinRxDate, "d").startOf("d").toDate(),
+    };
+
+  return DRxRx.find(q).lean();
+};
 
 /**
  * @param {ObjectId | string} deliveryStationId
@@ -315,7 +328,7 @@ const _upsertPatientOrPlan = (model, query, update, session) => {
 const _upsertRx = async (dRxRxParam, $set, session) => {
   try {
     return await DRxRx.findOneAndUpdate(
-      { rxID: dRxRxParam.rxID, deliveryLog: null },
+      { rxID: dRxRxParam.rxID, deliveryLog: { $exists: false } },
       { $set },
       {
         returnDocument: "after",

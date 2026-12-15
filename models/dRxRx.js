@@ -79,6 +79,8 @@ digitalRxSchema.index(
   },
 );
 
+digitalRxSchema.index({ patient: 1, rxDate: -1 });
+
 module.exports = mongoose.model("DRx Rx", digitalRxSchema);
 
 /**
