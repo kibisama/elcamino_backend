@@ -45,6 +45,7 @@ const { dRxRepo } = require("../repositories");
  * @property {string} rxStatusFin
  * @property {string} doctorName
  * @property {string} drugName
+ * @property {string} patient
  */
 
 // prettier-ignore
@@ -67,9 +68,10 @@ const toPatientOption = (patient) => ({
 
 /**
  * @param {DRxRxLean} dRx
+ * @param {string} patient
  * @returns {RxItem}
  */
-const toRxItem = (dRx) => ({
+const toRxItem = (dRx, patient) => ({
   id: dRx._id.toString(),
   rxID: dRx.rxID,
   rxNumber: dRx.rxNumber,
@@ -80,6 +82,7 @@ const toRxItem = (dRx) => ({
   rxStatusFin: dRx.rxStatusFin ?? "",
   doctorName: dRx.doctorName ?? "",
   drugName: dRx.drugName ?? "",
+  patient,
 });
 
 /**
@@ -181,13 +184,33 @@ exports.searchPatients = async (query) => {
 };
 
 /**
- * @param {string | ObjectId} [patientId]
+ * @param {string} [patientId]
  * @param {number} [withinRxDate]
  * @returns {Promise<RxItem[]>}
  */
 exports.searchRxs = async (patientId, withinRxDate) => {
-  const rxs = await dRxRepo.searchRxs(patientId, { withinRxDate });
-  return rxs.map((rx) => toRxItem(rx));
+  const rxs = await dRxRepo.searchRxs(patientId, {
+    withinRxDate: withinRxDate ?? (patientId ? undefined : 0),
+  });
+  /** @type {Record<string, string>} */
+  const patientMap = {};
+  if (rxs.length) {
+    if (patientId) {
+      const patient = await dRxRepo.findPatientById(patientId);
+      patientMap[patientId] =
+        `${patient.patientLastName}, ${patient.patientFirstName}`;
+    } else {
+      const patientSet = new Set();
+      rxs.forEach((rx) => patientSet.add(rx.patient.toString()));
+      const patients = await dRxRepo.findPatientsByIds([...patientSet]);
+      patients.forEach(
+        (patient) =>
+          (patientMap[patient._id.toString()] =
+            `${patient.patientLastName}, ${patient.patientFirstName}`),
+      );
+    }
+  }
+  return rxs.map((rx) => toRxItem(rx, patientMap[rx.patient.toString()]));
 };
 
 /**
