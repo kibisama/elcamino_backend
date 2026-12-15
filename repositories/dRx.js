@@ -246,7 +246,10 @@ exports.searchRxs = async (patientId, options = {}) => {
   const q = {};
   if (patientId) q.patient = patientId;
   q.deliveryLog = options.deliveryLog ?? { $exists: false };
-  if (options.withinRxDate)
+  if (
+    typeof options.withinRxDate === "number" &&
+    !Number.isNaN(options.withinRxDate)
+  )
     q.rxDate = {
       $gte: dayjs().subtract(options.withinRxDate, "d").startOf("d").toDate(),
     };
