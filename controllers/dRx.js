@@ -10,10 +10,11 @@ exports.searchPatients = async (req, res) =>
 /**
  * @type {RequestHandler}
  */
-exports.searchRxs = async (req, res) =>
+exports.searchRxs = async (req, res) => {
+  const { patientId, d } = req.query;
   //@ts-ignore
-  res.json(await dRx.searchRxs(req.query.patientId, req.query.d));
-
+  return res.json(await dRx.searchRxs(patientId, d ? Number(d) : undefined));
+};
 /**
  * @type {RequestHandler}
  */
