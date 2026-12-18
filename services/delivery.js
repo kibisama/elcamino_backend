@@ -32,6 +32,20 @@ const delItemOnStageCache = (dRxRxId, exStationId, newStationId) => {
 };
 
 /**
+ * @param {string[]} dRxRxIds
+ * @param {string[] | undefined} [exStationIds]
+ * @param {string | undefined} [newStationId]
+ */
+const delItemsOnStageCache = (dRxRxIds, exStationIds, newStationId) => {
+  for (let i = 0; i < dRxRxIds.length; i++) cache.delItem(dRxRxIds[i]);
+  if (exStationIds?.length) {
+    for (let j = 0; j < exStationIds.length; j++)
+      cache.delStage(exStationIds[j]);
+  }
+  if (newStationId) cache.delStage(newStationId);
+};
+
+/**
  * @param {string} stationId
  * @param {DeliveryItem[]} items
  */
@@ -472,7 +486,34 @@ const setDelivery = async (dRxRxId, version, invoiceCode) => {
     : pubDeliveryCancel(dRxRxId).catch(() => {});
 };
 
-// exports.setDeliveries = async () => {};
+/**
+ * @param {Pick<DeliveryItem, "id" | "version">[]} items
+ * @param {string} invoiceCode
+ * @returns {Promise<{ modifiedCount: number, invoiceCodes: string[] }>}
+ */
+exports.setDeliveries = async (items, invoiceCode) => {
+  const ids = items.map((item) => item.id);
+  const realItems = await findDeliveryItems(ids);
+  const versionCheck = realItems.some(
+    (item, index) => item.version !== items[index].version,
+  );
+  if (versionCheck) throw E.conflict();
+  const stationId = await getActiveStationIdByCode(invoiceCode);
+  const { modifiedCount, exStationIds } = await dRxRepo.setDeliveries(
+    items,
+    stationId,
+  );
+
+  const invoiceCodes = (
+    await Promise.all(exStationIds.map((id) => getStationById(id)))
+  ).map((station) => station.invoiceCode);
+
+  delItemsOnStageCache(ids, exStationIds, stationId);
+
+  // publish mq
+
+  return { modifiedCount, invoiceCodes };
+};
 
 /**
  * @param {string} dRxRxId

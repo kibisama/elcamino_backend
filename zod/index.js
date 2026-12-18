@@ -63,6 +63,15 @@ exports.cancelDeliverySchema = z.object({
   version: z.number(),
 });
 
+exports.setDeliveriesSchema = z
+  .array(
+    z.object({
+      id: zObjectId,
+      version: z.number(),
+    }),
+  )
+  .min(1);
+
 exports.createDeliveryLogSchema = z.object({
   items: z
     .array(

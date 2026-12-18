@@ -1,5 +1,6 @@
 const E = require("../utils/error");
 const { dRxRepo } = require("../repositories");
+const { getStationById } = require("./station");
 
 /**
  * @typedef {import("../models/dRxPatient").DRxPatientLean} DRxPatientLean
@@ -36,6 +37,7 @@ const { dRxRepo } = require("../repositories");
  * @property {string} [dob]
  * @typedef {Object} RxItem
  * @property {string} id
+ * @property {number} version
  * @property {string} rxID
  * @property {string} rxNumber
  * @property {Date} rxDate
@@ -46,6 +48,7 @@ const { dRxRepo } = require("../repositories");
  * @property {string} doctorName
  * @property {string} drugName
  * @property {string} patient
+ * @property {string} station
  */
 
 // prettier-ignore
@@ -69,10 +72,12 @@ const toPatientOption = (patient) => ({
 /**
  * @param {DRxRxLean} dRx
  * @param {string} patient
+ * @param {string} station
  * @returns {RxItem}
  */
-const toRxItem = (dRx, patient) => ({
+const toRxItem = (dRx, patient, station) => ({
   id: dRx._id.toString(),
+  version: dRx.__v,
   rxID: dRx.rxID,
   rxNumber: dRx.rxNumber,
   rxDate: dRx.rxDate,
@@ -83,6 +88,7 @@ const toRxItem = (dRx, patient) => ({
   doctorName: dRx.doctorName ?? "",
   drugName: dRx.drugName ?? "",
   patient,
+  station,
 });
 
 /**
@@ -194,6 +200,8 @@ exports.searchRxs = async (patientId, withinRxDate) => {
   });
   /** @type {Record<string, string>} */
   const patientMap = {};
+  /** @type {Record<string, string>} */
+  const stationMap = {};
   if (rxs.length) {
     if (patientId) {
       const patient = await dRxRepo.findPatientById(patientId);
@@ -209,8 +217,22 @@ exports.searchRxs = async (patientId, withinRxDate) => {
             `${patient.patientLastName}, ${patient.patientFirstName}`),
       );
     }
+    for (let i = 0; i < rxs.length; i++) {
+      const { deliveryStation } = rxs[i];
+      if (deliveryStation) {
+        const id = deliveryStation.toString();
+        if (!stationMap[id])
+          stationMap[id] = (await getStationById(id)).displayName;
+      }
+    }
   }
-  return rxs.map((rx) => toRxItem(rx, patientMap[rx.patient.toString()]));
+  return rxs.map((rx) =>
+    toRxItem(
+      rx,
+      patientMap[rx.patient.toString()],
+      rx.deliveryStation ? stationMap[rx.deliveryStation.toString()] : "",
+    ),
+  );
 };
 
 /**

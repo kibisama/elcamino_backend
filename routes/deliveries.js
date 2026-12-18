@@ -4,6 +4,7 @@ const {
   validate,
   createDeliveryLogSchema,
   cancelDeliverySchema,
+  setDeliveriesSchema,
 } = require("../zod");
 
 router.post("/qr/:invoiceCode", delivery.upsertRxWithQr);
@@ -18,12 +19,18 @@ router.patch(
   delivery.returnDelivery,
 );
 router.get("/logs", delivery.searchLogs);
+router.get("/logs/:id", delivery.getLogItems);
+
 router.post(
   "/logs/:invoiceCode",
   validate(createDeliveryLogSchema),
   delivery.createLog,
 );
 router.get("/:invoiceCode", delivery.getItemsOnStage);
-router.get("/logs/:id", delivery.getLogItems);
+router.post(
+  "/:invoiceCode",
+  validate(setDeliveriesSchema),
+  delivery.setDeliveries,
+);
 
 module.exports = router;

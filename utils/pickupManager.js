@@ -120,6 +120,14 @@ class PickupManager {
           if (index > -1) {
             this.data.items.splice(index, 1);
           }
+        } else if (action === "select") {
+          const exSet = new Set(this.data.items);
+          for (const item of value.items) {
+            if (!exSet.has(item)) {
+              exSet.add(item);
+              this.data?.items.push(item);
+            }
+          }
         }
       } else {
         this.data[key] = value;

@@ -19,6 +19,16 @@ exports.cancelDelivery = async (req, res) => {
 /**
  * @type {RequestHandler}
  */
+exports.setDeliveries = async (req, res) => {
+  return res.json(
+    //@ts-ignore
+    await delivery.setDeliveries(req.body, req.params.invoiceCode),
+  );
+};
+
+/**
+ * @type {RequestHandler}
+ */
 exports.returnDelivery = async (req, res) =>
   //@ts-ignore
   res.json(await delivery.returnDelivery(req.params.id, req.body.version));

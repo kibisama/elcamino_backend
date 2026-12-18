@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose");
+const { isObjectIdOrHexString, Types } = require("mongoose");
 const dayjs = require("dayjs");
 const E = require("../utils/error");
 const DRxRx = require("../models/dRxRx");
@@ -435,6 +435,44 @@ exports.setDelivery = async (dRxRxId, version, deliveryStationId) => {
     await rx.updateOne({ $unset: { deliveryStation: 1, deliveryDate: 1 } });
   }
   return exStationId;
+};
+
+/**
+ * @param {Pick<import("../services/delivery").DeliveryItem, "id" | "version">[]} items
+ * @param {ObjectId | string} deliveryStationId
+ * @returns {Promise<{ modifiedCount: number, exStationIds: string[] }>}
+ */
+exports.setDeliveries = async (items, deliveryStationId) => {
+  const deliveryStation = new Types.ObjectId(deliveryStationId);
+  return await runInTransaction(async (session) => {
+    const existingDocs = await DRxRx.find(
+      { _id: { $in: items.map((item) => item.id) } },
+      { deliveryStation: 1, _id: 0 },
+    )
+      .session(session)
+      .lean();
+
+    const exStationIds = [
+      ...new Set(
+        existingDocs.flatMap((doc) =>
+          doc.deliveryStation ? [doc.deliveryStation.toString()] : [],
+        ),
+      ),
+    ];
+
+    const bulkOps = items.map((item) => ({
+      updateOne: {
+        filter: { _id: item.id, __v: item.version },
+        update: {
+          $set: { deliveryStation },
+          $inc: { __v: 1 },
+        },
+      },
+    }));
+    const { modifiedCount } = await DRxRx.bulkWrite(bulkOps, { session });
+    if (modifiedCount !== items.length) throw E.conflict();
+    return { modifiedCount, exStationIds };
+  });
 };
 
 /**
