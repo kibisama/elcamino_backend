@@ -211,6 +211,13 @@ exports.findRxsByRxNumber = async (rxNumber) =>
   DRxRx.find({ rxNumber }).sort({ rxDate: -1 }).lean();
 
 /**
+ * @param {string | ObjectId} patientId
+ * @returns {Promise<DRxRx.DRxRxLean[]>}
+ */
+exports.findRxsByPatientId = async (patientId) =>
+  DRxRx.find({ patient: patientId }).sort({ rxDate: -1 }).lean();
+
+/**
  * @param {string | ObjectId} id
  * @returns {Promise<DRxRx.DRxRxLean>}
  */
@@ -430,9 +437,13 @@ exports.setDelivery = async (dRxRxId, version, deliveryStationId) => {
   if (deliveryStationId) {
     await rx.updateOne({
       $set: { deliveryStation: deliveryStationId, deliveryDate: new Date() },
+      $inc: { __v: 1 },
     });
   } else if (exStationId) {
-    await rx.updateOne({ $unset: { deliveryStation: 1, deliveryDate: 1 } });
+    await rx.updateOne({
+      $unset: { deliveryStation: 1, deliveryDate: 1 },
+      $inc: { __v: 1 },
+    });
   }
   return exStationId;
 };

@@ -30,10 +30,6 @@ const drugSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-drugSchema.virtual("isBrand").get(function () {
-  return this.tty === "SBD" || this.tty === "BPCK";
-});
-
 module.exports = mongoose.model("Drug", drugSchema);
 
 /**
