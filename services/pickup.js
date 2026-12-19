@@ -186,6 +186,15 @@ const buildRxMap = async (rxNumbers) => {
 };
 
 /**
+ * @param {string[]} rxNumbers
+ * @returns {Promise<PickupRxInfo[]>}
+ */
+exports.findByRxNumbers = async (rxNumbers) => {
+  const rxMap = await buildRxMap(rxNumbers);
+  return [...rxMap.values()];
+};
+
+/**
  * @param {string} [rxNumber]
  * @param {string} [patientId]
  * @returns {Promise<PickupItem[]>}

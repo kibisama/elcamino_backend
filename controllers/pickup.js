@@ -21,6 +21,15 @@ exports.png = async (req, res) => {
 /**
  * @type {RequestHandler}
  */
+exports.getPickupRxInfos = async (req, res) => {
+  const { rxNumbers } = req.params;
+  // @ts-ignore
+  return res.json(await pickup.findByRxNumbers(rxNumbers.split("+")));
+};
+
+/**
+ * @type {RequestHandler}
+ */
 exports.search = async (req, res) => {
   const { rxNumber, patientId } = req.query;
   // @ts-ignore
