@@ -235,16 +235,12 @@ exports.searchRxs = async (patientId, withinRxDate) => {
   );
 };
 
-/**
- * @param {string} rxNumber
- * @returns {Promise<Omit<DRxRxLean, "patient" | "plan"> & { patient: DRxPatientLean, plan?: DRxPlanLean }>}
- */
-exports.findRxByRxNumber = async (rxNumber) => {
-  const [rx] = await dRxRepo.findRxsByRxNumber(rxNumber);
-  if (!rx) throw E.notFound();
-  const patient = await dRxRepo.findPatientById(rx.patient.toString());
-  let plan;
-  if (rx.plan) plan = await dRxRepo.findPlanById(rx.plan.toString());
+// /**
+//  * @param {string} rxNumber
+//  * @returns {Promise<Array<Omit<DRxRxLean, "patient" | "plan"> & { patient: DRxPatientLean, plan?: DRxPlanLean }>>}
+//  */
+// exports.findRxsByRxNumber = async (rxNumber) => {
+//   const rxs = await dRxRepo.findRxsByRxNumber(rxNumber);
+//   if (!rxs.length) throw E.notFound();
 
-  return { ...rx, patient, plan };
-};
+// };

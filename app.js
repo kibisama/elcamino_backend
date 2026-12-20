@@ -10,7 +10,7 @@ app.use(express.json({ strict: false }));
 app.use(express.urlencoded({ extended: false }));
 app.use(compression());
 
-app.use("/health", (req, res) => res.sendStatus(200));
+app.use("/api/health", (req, res) => res.sendStatus(200));
 app.use("/api", require("./routes"));
 
 app.use(require("./middlewares/errorHandler"));

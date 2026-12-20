@@ -15,9 +15,10 @@ exports.searchRxs = async (req, res) => {
   //@ts-ignore
   return res.json(await dRx.searchRxs(patientId, d ? Number(d) : undefined));
 };
-/**
- * @type {RequestHandler}
- */
-exports.findRxByRxNumber = async (req, res) =>
-  //@ts-ignore
-  res.json(await dRx.findRxByRxNumber(req.params.rxNumber));
+
+// /**
+//  * @type {RequestHandler}
+//  */
+// exports.findRxsByRxNumber = async (req, res) =>
+//   //@ts-ignore
+//   res.json(await dRx.findRxsByRxNumbers(req.params.rxNumber));
