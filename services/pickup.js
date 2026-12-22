@@ -1,6 +1,7 @@
 const { pickupRepo, dRxRepo } = require("../repositories");
 const manager = require("../utils/pickupManager");
 const E = require("../utils/error");
+const { createDocument, headerAndFooter } = require("../utils/pdfKit");
 
 /**
  * @typedef {Omit<import("../utils/pickupManager").PickupData, "state">} PickupDto
@@ -113,8 +114,6 @@ const translateRelation = (relation) => {
   }
 };
 
-exports.getPngPath = pickupRepo.getPngPath;
-
 /**
  * @typedef {Object} PickupItem
  * @property {string} id
@@ -220,6 +219,24 @@ exports.search = async (rxNumber, patientId) => {
   /** @type {Awaited<ReturnType<typeof buildRxMap>> | undefined} */
   const rxMap = await buildRxMap([...rxNumbers]);
   return pickups.flatMap((pickup) => mapPickupItems(pickup, rxMap));
+};
+
+/**
+ * @param {string | ObjectId} id
+ * @param {string} rxNumber
+ * @returns {Promise<PDFKit.PDFDocument>}
+ */
+exports.pdfReport = async (id, rxNumber) => {
+  const pickup = await pickupRepo.findById(id);
+  if (!pickup.rxNumber.includes(rxNumber)) throw E.pickupNotFound();
+  const rxInfo = (await buildRxMap([rxNumber])).get(rxNumber);
+  const doc = createDocument();
+  await headerAndFooter(doc);
+  if (rxInfo) {
+  } else {
+  }
+  doc.end();
+  return doc;
 };
 
 // /**

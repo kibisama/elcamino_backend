@@ -42,6 +42,10 @@ const storeSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    url: {
+      type: String,
+      default: null,
+    },
   },
   { _id: false },
 );
