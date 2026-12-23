@@ -49,55 +49,71 @@ exports.headerAndFooter = async (doc) => {
   const rightMargin = doc.page.margins.right;
   const contentWidth = pageWidth - leftMargin - rightMargin;
 
-  const fullAddress = `${store.street}, ${store.city}, ${store.state} ${store.zip}`;
-  const contactLine = `Tel: ${store.phone}  |  Fax: ${store.fax}  |  Email: ${store.email}`;
+  const headerHeight = 55;
+  const lineSpacing = 0.01;
+
+  const textPrimaryColor = "#111111";
+  const textSecondaryColor = "#555555";
+
+  const dividerLineWidth = 0.5;
+  const dividerColor = "#E0E0E0";
+
   const managerName = `${store.managerFN} ${store.managerLN}`;
 
   for (let i = 0; i < pages.count; i++) {
     doc.switchToPage(i);
 
-    if (LOGO_BUFFER) doc.image(LOGO_BUFFER, leftMargin, 25, { width: 105 });
+    const marginB = doc.page.margins.bottom;
+    doc.page.margins.bottom = 0;
 
-    // 우측 상단 스토어명 및 연락처
+    // ==========================================
+    // Header
+    // ==========================================
+    if (LOGO_BUFFER) doc.image(LOGO_BUFFER, leftMargin, -25, { width: 180 });
     doc
-      .font("Helvetica-Bold") // 한글 포함 시 등록된 한글 Bold 폰트로 교체
-      .fontSize(11)
-      .fillColor("#111111")
-      .text(store.name, leftMargin, 28, {
+      .font("Helvetica-Bold")
+      .fontSize(10)
+      .fillColor(textPrimaryColor)
+      .text(store.name, leftMargin, 15, {
+        width: contentWidth,
+        align: "right",
+      })
+      .moveDown(lineSpacing)
+      .font("Helvetica")
+      .fontSize(7)
+      .fillColor(textSecondaryColor)
+      .text(store.street, {
+        width: contentWidth,
+        align: "right",
+      })
+      .moveDown(lineSpacing)
+      .text(`${store.city}, ${store.state} ${store.zip}`, {
+        width: contentWidth,
+        align: "right",
+      })
+      .moveDown(lineSpacing)
+      .text(`Phone: ${store.phone} | Fax: ${store.fax}`, {
         width: contentWidth,
         align: "right",
       });
 
+    // ==========================================
+    // Divider
+    // ==========================================
     doc
-      .font("Helvetica") // 한글 포함 시 등록된 한글 Regular 폰트로 교체
-      .fontSize(8.5)
-      .fillColor("#555555")
-      .text(fullAddress, leftMargin, 43, {
-        width: contentWidth,
-        align: "right",
-      })
-      .text(contactLine, leftMargin, 55, {
-        width: contentWidth,
-        align: "right",
-      })
-      .text(`Manager: ${managerName}`, leftMargin, 67, {
-        width: contentWidth,
-        align: "right",
-      });
-
-    // 헤더 하단 구분선 (Y: 85)
-    doc
-      .moveTo(leftMargin, 85)
-      .lineTo(pageWidth - rightMargin, 85)
-      .strokeColor("#CCCCCC")
-      .lineWidth(0.8)
+      .moveTo(leftMargin, headerHeight)
+      .lineTo(pageWidth - rightMargin, headerHeight)
+      .strokeColor(dividerColor)
+      .lineWidth(dividerLineWidth)
       .stroke();
 
     // ==========================================
-    // 2. 하단 푸터 (스토어 요약 정보 + 페이지 번호)
+    // 2. 하단 푸터 (구분선 -> HIPAA -> 사명/PIC -> URL/페이지)
     // ==========================================
-    const footerLineY = doc.page.height - 45;
-    const footerTextY = doc.page.height - 37;
+    const footerLineY = doc.page.height - 66;
+    const hipaaTextY = doc.page.height - 59;
+    const storeInfoY = doc.page.height - 46;
+    const urlPageY = doc.page.height - 34;
 
     doc
       .moveTo(leftMargin, footerLineY)
@@ -106,17 +122,49 @@ exports.headerAndFooter = async (doc) => {
       .lineWidth(0.5)
       .stroke();
 
+    // 1줄: HIPAA 안내문
+    doc
+      .font("Helvetica")
+      .fontSize(6.5)
+      .fillColor("#999999")
+      .text(
+        "PRIVACY NOTICE: This document may contain Protected Health Information (PHI) regulated under HIPAA. Any unauthorized use, disclosure, or distribution is strictly prohibited.",
+        leftMargin,
+        hipaaTextY,
+        {
+          width: contentWidth,
+          align: "left",
+          lineBreak: false,
+        },
+      );
+
+    // 2줄: 스토어명 | PIC (Manager)
+    doc
+      .font("Helvetica")
+      .fontSize(8)
+      .fillColor("#777777")
+      .text(`${store.name}  |  PIC: ${managerName}`, leftMargin, storeInfoY, {
+        width: contentWidth,
+        align: "left",
+        lineBreak: false,
+      });
+
+    // 3줄: 회사 홈페이지 URL (좌) + 페이지 번호 (우)
     doc
       .font("Helvetica")
       .fontSize(8)
       .fillColor("#888888")
-      .text(`${store.name} | ${fullAddress}`, leftMargin, footerTextY, {
-        width: contentWidth - 60,
+      .text(store.url || "", leftMargin, urlPageY, {
+        width: contentWidth - 70,
         align: "left",
+        lineBreak: false,
       })
-      .text(`Page ${i + 1} of ${pages.count}`, leftMargin, footerTextY, {
+      .text(`Page ${i + 1} of ${pages.count}`, leftMargin, urlPageY, {
         width: contentWidth,
         align: "right",
+        lineBreak: false,
       });
+
+    doc.page.margins.bottom = marginB;
   }
 };
