@@ -18,6 +18,7 @@ const store = {
   email: "elcaminopharmacy@gmail.com",
   managerLN: "Chang",
   managerFN: "Janice",
+  url: "https://elcaminopharmacy.com/",
 };
 
 (async function () {
